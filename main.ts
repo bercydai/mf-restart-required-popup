@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const POPUP_MAX_CHARS = 199;
@@ -21,12 +21,13 @@ function ensurePopupValid(msg: string): void {
 
 function outputPopup(): void {
   ensurePopupValid(POPUP_MESSAGE);
-  const outDir = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(outDir)) {
+    mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  }
   const outFile = join(outDir, "entry.txt");
   writeFileSync(outFile, POPUP_MESSAGE, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(outDir, 0o755);
     chmodSync(outFile, 0o644);
   }
 }
